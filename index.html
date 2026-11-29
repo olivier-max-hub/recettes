@@ -644,7 +644,7 @@ function ckAddRecipe(r,f,w,k){k=k||1;
     if(!n||n.split(" ").length>16||CK_VERB.test(n)||/facultati|optionnel|pour servir/.test(n))return;
     var id=ckGuess(t);if(id&&have(id)){skipped++;return}
     var same=l.filter(function(x){return !x.done&&(id?x.ing===id:!x.ing&&ckNorm(x.name)===ckNorm(t))})[0];
-    if(same){if(same.qty.indexOf(t)<0)same.qty.push(t);if(same.src.indexOf(r.name)<0)same.src.push(r.name)}
+    if(same){if(same.src.indexOf(r.name)<0){same.qty.push(t);same.src.push(r.name)}}  /* 2 recettes à « 200 g » : les 2 quantités sont gardées */
     else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:id?ING[id].n:t,raw:t,ing:id||null,qty:[t],src:[r.name],done:false,added:Date.now()});
     added++});
   try{localStorage.setItem("cookapli.courses",JSON.stringify(l))}catch(e){}
