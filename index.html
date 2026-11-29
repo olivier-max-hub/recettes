@@ -121,6 +121,7 @@ body.view-recipe main,body.view-recipe #q,body.view-recipe #chips,body.view-reci
 .rbar .chefrow{flex-basis:100%;display:flex;justify-content:center} /* « Voir la recette avec un chef » centré */
 .coursesline{margin:12px 0 0}
 .coursesline .btn.alt{background:#fff}
+.cookdone{font-weight:700;margin-right:8px}
 .rhero{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;background:var(--pale,#eef8fb);border-radius:26px;padding:18px;box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .rhero.solo{grid-template-columns:1fr}
 .rhero .rend{color:var(--acc);font-size:1.15rem;margin:6px 0 0}
@@ -620,7 +621,9 @@ function loadFiches(){
 /* ---------- liste de courses Cookapli (même site : stockage partagé avec Friscan et Cookapli) ---------- */
 var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
-  if(!ckIngP)ckIngP=new Promise(function(ok,ko){var s=document.createElement("script");s.src="../friscan/data.js?v=24";s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+  /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
+  var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=24").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
 function ckGuess(t){if(typeof ING==="undefined")return null;var txt=ckNorm(t),best=null,bi=1e9,bl=0;
@@ -638,11 +641,13 @@ function ckAddRecipe(r,f,w,k){k=k||1;
   if(!Array.isArray(pl))pl=has&&typeof PLACARD_DEFAUT!=="undefined"?PLACARD_DEFAUT:[];
   var eq=has&&typeof SUBST!=="undefined"?SUBST:{};
   function have(id){return [id].concat(eq[id]||[]).some(function(x){return pl.indexOf(x)>=0||fr.some(function(p){return p.ing===x})})}
-  var added=0,skipped=0;
+  var added=0,skipped=0,R=typeof qteReserves==="function"?qteReserves():null;
   (f.ing||[]).forEach(function(it){
     if(it.l)return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
     if(!n||n.split(" ").length>16||CK_VERB.test(n)||/facultati|optionnel|pour servir/.test(n))return;
-    var id=ckGuess(t);if(id&&have(id)){skipped++;return}
+    var id=ckGuess(t);
+    /* 29/11 : en réserve mais pas assez → seule la quantité qui manque part dans la liste */
+    if(id&&have(id)){var e=R?qteEtat(id,t,1,R):null;if(!e||e.etat!=="manque"){skipped++;return}t=qteTxt({qty:e.q,unit:e.u})}
     var same=l.filter(function(x){return !x.done&&(id?x.ing===id:!x.ing&&ckNorm(x.name)===ckNorm(t))})[0];
     if(same){if(same.src.indexOf(r.name)<0){same.qty.push(t);same.src.push(r.name)}}  /* 2 recettes à « 200 g » : les 2 quantités sont gardées */
     else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:id?ING[id].n:t,raw:t,ing:id||null,qty:[t],src:[r.name],done:false,added:Date.now()});
@@ -652,6 +657,23 @@ function ckAddRecipe(r,f,w,k){k=k||1;
   toast(added?plur(added,"ingrédient ajouté","ingrédients ajoutés")+" à ta liste de courses"+(skipped?" ("+plur(skipped,"déjà dans tes réserves","déjà dans tes réserves")+")":""):"Tu as déjà tout dans tes réserves");
   track("courses",r.name);
   w.textContent="";var a=el("a","btn alt",added?"✓ Ajouté · Voir ma liste de courses":"Voir ma liste de courses");a.href="../cookapli/courses.html";w.appendChild(a)}
+/* « J'ai fait cette recette » (29/11) : retire de Mes réserves seulement les quantités utilisées (nombre de personnes choisi) ;
+   ce qui reste en stock est gardé, comme dans Friscan */
+function cookedBtn(r,f,kf){var w=el("p","coursesline"),b=el("button","btn","🍽️ J'ai fait cette recette");b.type="button";
+  b.onclick=function(){b.disabled=true;ckLoadING(function(){
+    if(typeof qteCuisiner!=="function"){b.disabled=false;toast("Mes réserves ne sont pas disponibles pour le moment, réessaie.");return}
+    var k=kf?kf():1,lignes=[];
+    (f.ing||[]).forEach(function(it){if(it.l)return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
+      if(!n||n.split(" ").length>16||CK_VERB.test(n)||/facultati|optionnel|pour servir/.test(n))return;
+      var id=ckGuess(t);if(id)lignes.push({id:id,t:t})});
+    var res=qteCuisiner(lignes,1);
+    var msg=res.pris.length?"Retiré de tes réserves : "+res.pris.filter(function(x){return res.gardes.indexOf(x)<0}).join(", "):"";
+    if(res.gardes.length)msg+=(msg?". ":"")+"Gardé faute de quantité : "+res.gardes.join(", ");
+    if(!res.pris.length)msg="Aucun ingrédient de cette recette n'est dans tes réserves";
+    track("cuisine",r.name);
+    w.textContent="";w.appendChild(el("span","cookdone","✓ "+msg+". "));
+    if(res.pris.length){var u=el("button","btn alt","Annuler");u.type="button";u.onclick=function(){res.annuler();w.textContent="";w.appendChild(el("span","cookdone","Réserves remises comme avant."))};w.appendChild(u)}
+  })};w.appendChild(b);return w}
 var persN=0,drawIng=function(){};
 function persStepper(base,onChange){var w=el("div","pers"),n=base,v=el("b",null,String(n));
   function btn(txt,lab,dn){var b=el("button","persbtn",txt);b.type="button";b.setAttribute("aria-label",lab);
@@ -709,7 +731,7 @@ function showRecipe(r,silent){
       if(/^origine\b/.test(n)&&(x.l||n.split(" ").length<=4)){skipO=true;return}
       if(skipO){if(x.l||/^temps\b/.test(n))skipO=false;else return}
       var t=net(x.t,r.name);if(!t)return;if(f.m&&/^temps\b/i.test(t))return;st.appendChild(el("p",x.l?"rlabel":"rnote",t))});
-    s2.appendChild(st);box.appendChild(s2);
+    s2.appendChild(st);s2.appendChild(cookedBtn(r,f,function(){return persBase(f.m&&f.m.pers)?persN/persBase(f.m.pers):1}));box.appendChild(s2);
     if(window.CookBatch){var bi=el("div");box.appendChild(bi);CookBatch.monter(bi,r.name)}
   }else{
     var id=(r.link.match(/\/d\/([\w-]+)/)||[])[1];
