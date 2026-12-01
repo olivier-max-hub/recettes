@@ -405,7 +405,7 @@ function choisir(r){menu[pick.c]={slug:r.slug,name:r.name};saveMenu();track("men
 function vegStamp(big,vegan){var s=el("span","veg"+(big?" big":"")+(vegan?" vegan":""),vegan?"Vegan":"Végétarien");return s}
 
 function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO)cat="Tout";var box=$("chips");box.textContent="";
-  function chip(c){var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat);b.onclick=function(){if(c!=="Tout")track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
+  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat);b.onclick=function(){if(c!=="Tout")track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
   /* même ordre que les tuiles : Tout, 30 minutes chrono, Équilibre alimentaire, Anti gaspi, puis les catégories */
   chip("Tout");
   [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href=FRISCAN+"#"+x[1];l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
@@ -797,6 +797,8 @@ function isMobile(){return!!(window.matchMedia&&matchMedia("(max-width:699px)").
 var PAL=[["#bfe8ee","#8fd3dd"],["#ffd9c7","#ffb899"],["#d9d0f5","#b9a8ee"],["#fff1b8","#f8d96b"],["#cdeccb","#9fd89a"],["#ffd0e0","#f6a6c3"],["#c9e1fb","#9cc6f2"],["#ffe0b3","#fbc16b"],["#d6f0e6","#8fd6bd"],["#e9d6f2","#d0a9e6"]];
 function catIcon(c){var k=slug(c);if(/anti-?gaspi/.test(k))return"♻️";if(/apero/.test(k))return"🥂";if(/entree/.test(k))return"🥗";if(/vegetarien/.test(k))return"🥦";if(/plat-unique/.test(k))return"🥘";if(/^plat/.test(k))return"🍲";if(/accompagn/.test(k))return"🍟";if(/salee/.test(k))return"🧂";if(/dessert/.test(k))return"🍰";if(/sucree/.test(k))return"🍯";if(/biscuit/.test(k))return"🍪";return"🍽️"}
 /* rubrique « Anti gaspi » : toujours affichée (vert anti-gaspi), même vide ; les recettes de la catégorie « Anti gaspi » du tableau s'y rangent */
+/* 01/12/2026 : la tuile et la pastille « Anti gaspi » ouvrent les fiches pratiques de Cookapli */
+var ANTIGASPI_PAGE="../cookapli/anti-gaspi.html";
 var ANTIGASPI="Anti gaspi",PAL_GASPI=["#cdeccb","#9fd89a"];
 function isGaspi(c){return /anti-?gaspi/.test(slug(c||""))}
 function catPal(name,i){return name===CHRONO?PAL_CHRONO:isGaspi(name)?PAL_GASPI:PAL[i%PAL.length]}
@@ -873,8 +875,8 @@ function renderCats(box){var nav=document.createElement("nav");nav.className="ca
     var ill=document.createElement("span");ill.className="ill";ill.textContent=x[3];ill.setAttribute("aria-hidden","true");a.appendChild(t);a.appendChild(ill);nav.appendChild(a)});
   nav.appendChild(ch);nav.appendChild(eq);
   var cl=catList().map(function(c,i){return{c:c,i:i}});
-  cl.filter(function(x){return isGaspi(x.c.name)}).concat(cl.filter(function(x){return!isGaspi(x.c.name)})).forEach(function(x){var c=x.c,i=x.i;var a=document.createElement("a");a.className="catb"+(isGaspi(c.name)?" bientot":"");a.href="#categorie-"+slug(c.name);var p=catPal(c.name,i);a.style.background="linear-gradient(135deg,"+TR(p[0])+","+TR(p[1])+")";
-    var t=document.createElement("span");var b=document.createElement("b");b.textContent=c.name;var sm=document.createElement("small");sm.textContent=c.n?c.n+(c.n>1?" recettes":" recette"):(isGaspi(c.name)?"Recettes et idées pour ne rien gaspiller, bientôt ici":"Bientôt des recettes");t.appendChild(b);t.appendChild(sm);
+  cl.filter(function(x){return isGaspi(x.c.name)}).concat(cl.filter(function(x){return!isGaspi(x.c.name)})).forEach(function(x){var c=x.c,i=x.i;var a=document.createElement("a");a.className="catb";a.href=isGaspi(c.name)?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);var p=catPal(c.name,i);a.style.background="linear-gradient(135deg,"+TR(p[0])+","+TR(p[1])+")";
+    var t=document.createElement("span");var b=document.createElement("b");b.textContent=c.name;var sm=document.createElement("small");sm.textContent=isGaspi(c.name)?"Fiches pratiques pour ne rien gaspiller":c.n?c.n+(c.n>1?" recettes":" recette"):"Bientôt des recettes";t.appendChild(b);t.appendChild(sm);
     var ill=document.createElement("span");ill.className="ill";ill.textContent=catIcon(c.name);ill.setAttribute("aria-hidden","true");
     a.appendChild(t);a.appendChild(ill);nav.appendChild(a)});
   box.appendChild(nav)}
