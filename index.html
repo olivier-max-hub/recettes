@@ -97,6 +97,7 @@ header .wrap{position:relative}
 /* bandeau « Bientôt disponible » en diagonale (bas-gauche → haut-droite) sur les rubriques pas encore prêtes */
 .catb.bientot{position:relative;overflow:hidden}
 .catb.bientot::after{content:"Bientôt disponible";position:absolute;left:-20%;right:-20%;top:50%;transform:translateY(-50%) rotate(-12deg);background:rgba(15,107,120,.62);color:#fff;font-weight:800;font-size:1.05rem;line-height:1;padding:8px 0;text-align:center;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;z-index:3}
+.avecbar{background:#eef8ed;border:2px solid #9fd89a;border-radius:14px;padding:10px 12px;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.avecbar p{margin:0;font-weight:800;color:#000}.avecbar b{color:#1f7a43;font-size:1.1em}.avecbtns{display:flex;flex-wrap:wrap;gap:8px}
 .backbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .cwrap{flex:1;min-width:0;display:flex;justify-content:center}
 .cpill{flex:1;max-width:100%;text-align:center;font-size:1.4rem;line-height:1.15;color:#0b4f59;padding:8px 18px;border-radius:99px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
@@ -435,14 +436,15 @@ function noteFiltres(box){if(!FA.length)return;var p=el("p","fnote","🥗 Recett
 function renderList(){var box=$("list");box.textContent="";
   if(cat===CHRONO&&!pick){renderChrono(box);return}
   if(pick)box.appendChild(pickBar());
-  else if(isMobile()&&cat==="Tout"&&!query.trim()){renderCats(box);return}
+  else if(isMobile()&&cat==="Tout"&&!query.trim()&&!ingf){renderCats(box);return}
+  if(ingf&&!pick)box.appendChild(avecBar());
   else if(isMobile()&&cat!=="Tout")box.appendChild(backBar());
   /* recherche : « bœuf » = « boeuf », « cœur » = « coeur » (les ligatures œ/æ sont dépliées des deux côtés) */
   var srch=function(t){return slug(String(t||"").replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/æ/g,"ae").replace(/Æ/g,"Ae")).replace(/-/g," ")};
   var q=srch(query);
   if(!(isMobile()&&cat==="Tout"&&!query.trim()&&!pick))noteFiltres(box);
-  var items=recipes.filter(function(r){return(cat==="Tout"||r.cat===cat)&&okL(r)&&(!q||srch(r.name+" "+r.type+" "+r.region).indexOf(q)>=0)});
-  if(!items.length){var p=document.createElement("p");p.className="msg";p.textContent=isGaspi(cat)&&!query.trim()?"Cette rubrique accueillera bientôt des recettes et des idées anti-gaspi":"Aucune recette ne correspond.";box.appendChild(p);return}
+  var items=recipes.filter(function(r){return(cat==="Tout"||r.cat===cat)&&okL(r)&&avecIng(r)&&(!q||srch(r.name+" "+r.type+" "+r.region).indexOf(q)>=0)});
+  if(!items.length){var p=document.createElement("p");p.className="msg";p.textContent=ingf&&!query.trim()?"Pas encore de recette avec « "+ingf+" » dans le Livre.":isGaspi(cat)&&!query.trim()?"Cette rubrique accueillera bientôt des recettes et des idées anti-gaspi":"Aucune recette ne correspond.";box.appendChild(p);return}
   /* choix pour le menu Équilibre alimentaire : de la moins calorique à la plus calorique, recettes sans calories à la fin */
   if(pick||EQUILIBRE){items=items.slice().sort(function(a,b){return kcLivre(a)-kcLivre(b)});
     box.appendChild(el("p","picksort","De saison d’abord, puis de la moins à la plus calorique"))}
@@ -462,6 +464,19 @@ function renderList(){var box=$("list");box.textContent="";
   if(pick)pickUpdate()}
 
 var fiches={},viaList=false;
+/* 02/12 : recettes avec un fruit ou un légume du calendrier des saisons (#avec-Poireau) */
+var ingf=null;
+var ING_ALIAS={"laitue":["laitue","salade"],"courge":["courge","butternut","potiron","potimarron","citrouille"],"chou romanesco":["romanesco"],"celeri branche":["celeri branche","branche de celeri","celeri"],"celeri rave":["celeri rave","celeri"],"frisee":["frisee","chicoree"],"brugnon":["brugnon","nectarine"],"nectarine":["nectarine","brugnon"],"mandarine":["mandarine","clementine"],"physalis":["physalis"],"kaki":["kaki"]};
+var ING_EXCL={"chou":/chou(x)? (fleur|de bruxelles|romanesco)/g,"pomme":/pommes? de terre/g,"mure":/(banane|mangue|avocat|poire|tomate|peche|abricot|fruit|kiwi)s? (bien |tres )?(mur|mure|murs|mures)( |$)|mures? mais/g,"orange":/(lentilles?|patates?) (corail|douces?)/g};
+function ingSrch(t){return slug(String(t||"").replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/æ/g,"ae").replace(/Æ/g,"Ae")).replace(/-/g," ")}
+function avecIng(r){if(!ingf)return true;if(/^Pr[ée]paration/.test(r.cat||""))return false;
+  var k=ingSrch(ingf),termes=ING_ALIAS[k]||[k],ex=ING_EXCL[k];
+  var re=new RegExp("(^| )("+termes.map(function(t){return t.split(" ").map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(s|x)?"}).join(" ")}).join("|")+")( |$)");
+  var f=fiches[r.slug],L=[r.name].concat((f&&f.ing||[]).filter(function(it){return!it.l}).map(function(it){return it.t}));
+  return L.some(function(t){var x=ingSrch(t);if(ex)x=x.replace(ex," ");return re.test(x)})}
+function avecBar(){var d=el("div","avecbar");d.appendChild(el("p",null,"Recettes avec : "));d.firstChild.appendChild(el("b",null,ingf));
+  var w=el("div","avecbtns");var a=el("a","btn alt","📅 Calendrier des saisons");a.href="../cookapli/saisons.html";w.appendChild(a);
+  var b=el("a","btn alt","✕ Toutes les recettes");b.href="#";b.onclick=function(){ingf=null};w.appendChild(b);d.appendChild(w);return d}
 function toTop(){window.scrollTo({top:0,behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function noLinks(t){
@@ -882,6 +897,9 @@ function backBar(){var d=document.createElement("div");d.className="backbar";var
   var i=catList().map(function(c){return c.name}).indexOf(cat);if(i<0)i=0;var p=catPal(cat,i);t.style.background="linear-gradient(135deg,"+p[0]+","+p[1]+")";
   w.appendChild(t);d.appendChild(a);d.appendChild(w);return d}
 function route(){var h=decodeURIComponent(location.hash.slice(1));
+  if(h.indexOf("avec-")===0){var nv=h.slice(5);if(current)hideRecipe();if(pick){pick=null;document.body.classList.remove("picking")}
+    if(nv!==ingf||cat!=="Tout"){ingf=nv;cat="Tout";query="";$("q").value="";track("ingredient",nv);renderChips();renderList();toTop()}return}
+  if(ingf&&!recipes.some(function(x){return x.slug===h})){ingf=null;renderList()}
   if(h==="equilibre"){if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}if(current)hideRecipe();showEq();return}
   hideEq();
   if(h.indexOf("menu-")===0){var mc=h.slice(5),cn0=courseCat(mc);if(current)hideRecipe();
