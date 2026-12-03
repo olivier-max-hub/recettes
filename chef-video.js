@@ -470,7 +470,8 @@ function hashText(s) {
   for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822507) ^ (h2 >>> 13); }
   return ("0000000" + (h1 >>> 0).toString(16)).slice(-8) + ("0000000" + (h2 >>> 0).toString(16)).slice(-8);
 }
-var AUDIO_DIR = "audio/", MANIFEST = null, manifestP = null;
+/* dossier audio à côté de ce script, pour que les voix marchent aussi depuis Mes réserves (../recettes/chef-video.js) */
+var AUDIO_DIR = (function () { try { var s = document.currentScript && document.currentScript.src; if (s) return s.replace(/[^\/]*$/, "") + "audio/"; } catch (e) {} return "audio/"; })(), MANIFEST = null, manifestP = null;
 function loadManifest() {
   if (!manifestP) manifestP = fetch(AUDIO_DIR + "index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) { MANIFEST = m; return m; }).catch(function () { MANIFEST = null; return null; });
   return manifestP;

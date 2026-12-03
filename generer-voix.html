@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Compléter les voix des chefs</title>
+<title>Voix des chefs (Google)</title>
 <style>
 :root{--acc:#0f6b78;--pale:#eef8fb;--ink:#1f2a24;--mute:#5d6f73;--line:#d3e6ea}
 *{box-sizing:border-box}
@@ -33,50 +33,38 @@ iframe{display:none}
 </style>
 </head>
 <body>
-<header><h1>Compléter les voix des chefs</h1></header>
+<header><h1>Voix des chefs avec Google</h1></header>
 <main>
 <section>
-  <p>Cet outil repère les phrases lues par Léa et Hugo qui n’ont pas encore de voix ElevenLabs, les fait enregistrer avec ta clé, puis te donne les fichiers à déposer dans ton dépôt GitHub.</p>
-  <p class="mute">Ta clé reste dans cette page : elle n’est envoyée qu’à ElevenLabs et n’est enregistrée nulle part. Cette page est à usage privé : tu peux la supprimer du dépôt quand tu as terminé.</p>
+  <p>Cet outil enregistre les phrases lues par Léa et Hugo avec les voix Google Chirp 3 HD, puis te donne les fichiers à déposer dans ton dépôt <b>recettes</b>. Il couvre les recettes du Livre et les recettes rapides de Mes réserves.</p>
+  <p class="mute">Ta clé reste dans cette page : elle n’est envoyée qu’à Google et n’est enregistrée nulle part. Page à usage privé.</p>
 </section>
 
 <section>
   <h2>1. Analyse</h2>
+  <label><input type="checkbox" id="tout" checked style="width:auto;margin-right:8px">Tout réenregistrer avec les nouvelles voix (remplace les voix ElevenLabs)</label>
   <div id="analyse">Chargement du site et des recettes…</div>
   <button class="alt" id="reanalyser" type="button">Relancer l’analyse</button>
 </section>
 
 <section>
   <h2>2. Réglages</h2>
-  <label for="cle">Clé ElevenLabs (xi-api-key)</label>
+  <label for="cle">Clé d’API Google Cloud</label>
   <input id="cle" type="password" autocomplete="off" placeholder="Colle ta clé ici">
   <div class="row">
-    <div><label for="voix_f">Voix de Léa (identifiant)</label><input id="voix_f" type="text"><div class="mute" id="nom_f"></div></div>
-    <div><label for="voix_m">Voix de Hugo (identifiant)</label><input id="voix_m" type="text"><div class="mute" id="nom_m"></div></div>
+    <div><label for="voix_f">Voix de Léa</label><input id="voix_f" type="text" value="fr-FR-Chirp3-HD-Zephyr"></div>
+    <div><label for="voix_m">Voix de Hugo</label><input id="voix_m" type="text" value="fr-FR-Chirp3-HD-Zubenelgenubi"></div>
   </div>
   <div class="row">
-    <div><label for="modele">Modèle</label><input id="modele" type="text"></div>
-    <div><label for="format">Format audio</label>
-      <select id="format">
-        <option value="mp3_44100_64" selected>MP3 44,1 kHz 64 kbit/s (comme les fichiers actuels)</option>
-        <option value="mp3_44100_96">MP3 44,1 kHz 96 kbit/s</option>
-        <option value="mp3_44100_128">MP3 44,1 kHz 128 kbit/s</option>
-      </select></div>
+    <div><label for="vitesse">Vitesse : <span id="v_vitesse">1,00</span></label><input id="vitesse" type="range" min="0.8" max="1.2" step="0.05" value="1"></div>
+    <div><label for="qui">Voix à générer</label>
+      <select id="qui"><option value="fm" selected>Léa et Hugo</option><option value="f">Léa seulement</option><option value="m">Hugo seulement</option></select></div>
   </div>
-  <div class="row">
-    <div><label for="stab">Stabilité : <span id="v_stab">0,50</span></label><input id="stab" type="range" min="0" max="1" step="0.05" value="0.5"></div>
-    <div><label for="sim">Similarité : <span id="v_sim">0,75</span></label><input id="sim" type="range" min="0" max="1" step="0.05" value="0.75"></div>
-  </div>
-  <div class="row">
-    <div><label for="style">Style : <span id="v_style">0,00</span></label><input id="style" type="range" min="0" max="1" step="0.05" value="0"></div>
-    <div><label for="boost">Amélioration de la voix</label><select id="boost"><option value="1" selected>Activée</option><option value="0">Désactivée</option></select></div>
-  </div>
-  <p class="mute">Si tu te souviens des réglages utilisés la première fois, mets les mêmes pour que les nouvelles phrases sonnent comme les anciennes. Fais d’abord un essai ci-dessous.</p>
 </section>
 
 <section>
   <h2>3. Essai</h2>
-  <p>Génère une seule phrase pour vérifier la voix (consomme quelques crédits).</p>
+  <p>Génère une seule phrase pour vérifier la clé et la voix.</p>
   <button id="essai_f" type="button" disabled>Essayer Léa</button>
   <button id="essai_m" type="button" disabled>Essayer Hugo</button>
   <audio id="lecteur" controls style="width:100%;margin-top:10px;display:none"></audio>
@@ -85,11 +73,9 @@ iframe{display:none}
 
 <section>
   <h2>4. Génération</h2>
-  <label for="qui">Voix à générer</label>
-  <select id="qui"><option value="fm" selected>Léa et Hugo</option><option value="f">Léa seulement</option><option value="m">Hugo seulement</option></select>
   <label for="simult">Appels simultanés</label>
-  <select id="simult"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
-  <button id="lancer" type="button" disabled>Générer toutes les phrases manquantes</button>
+  <select id="simult"><option>1</option><option>2</option><option selected>4</option><option>6</option></select>
+  <button id="lancer" type="button" disabled>Générer</button>
   <button id="arreter" class="alt" type="button" disabled>Arrêter</button>
   <div class="bar"><i id="progres"></i></div>
   <div id="etat" class="mute">En attente.</div>
@@ -98,7 +84,7 @@ iframe{display:none}
 
 <section>
   <h2>5. Fichiers à mettre en ligne</h2>
-  <p class="mute">Dépose d’abord tous les lots de voix, puis le fichier <b>index.json</b> en dernier (il remplace l’ancien dans le dossier <b>audio</b>).</p>
+  <p class="mute">Télécharge tous les lots et le fichier <b>index.json</b>. Ensuite, Claude les dépose dans le dossier <b>audio</b> du dépôt (ou décompresse les lots à la racine du dossier recettes, puis remplace audio/index.json).</p>
   <div id="liens"></div>
   <button id="preparer" class="alt" type="button" disabled>Préparer les fichiers à télécharger</button>
 </section>
@@ -106,6 +92,7 @@ iframe{display:none}
 
 <iframe id="site" title="site" src="index.html?nostats=1"></iframe>
 <script src="chef-video.js"></script>
+<script src="../friscan/data.js"></script>
 <script>
 (function () {
 "use strict";
@@ -121,70 +108,77 @@ function attendre(cond, ms) {
     (function b() { var ok = false; try { ok = cond(); } catch (e) {} if (ok) return res(); if (Date.now() - t0 > ms) return rej(new Error("délai dépassé")); setTimeout(b, 300); })();
   });
 }
-["stab", "sim", "style"].forEach(function (k) {
-  $(k).oninput = function () { $("v_" + k).textContent = (+$(k).value).toFixed(2).replace(".", ","); };
-});
+$("vitesse").oninput = function () { $("v_vitesse").textContent = (+$("vitesse").value).toFixed(2).replace(".", ","); };
 
-/* ---------- 1. Analyse : mêmes phrases que celles lues sur le site ---------- */
+/* ---------- 1. Analyse : les mêmes phrases que celles lues sur le site ---------- */
+/* Recettes rapides de Mes réserves : même texte que le bouton chef de friscan/index.html (pour le nombre de personnes d'origine) */
+function recetteRapide(r) {
+  return { name: r.n, cat: r.cat, type: "", notes: [], steps: r.steps.slice(),
+    ingredients: r.ing.map(function (x) { var i = x[0], qty = x[1], opt = x[2], lbl = x[3];
+      return (qty ? qty + " " : "") + String(lbl || ING[i].n).toLowerCase() + (opt ? " (facultatif)" : ""); }) };
+}
 async function analyser() {
   $("analyse").textContent = "Chargement du site et des recettes…";
-  ["essai_f", "essai_m", "lancer", "preparer"].forEach(function (i) { $(i).disabled = true; });
+  ["essai_f", "essai_m", "lancer"].forEach(function (i) { $(i).disabled = true; });
   try {
     W = $("site").contentWindow;
     await attendre(function () { return W.recipes && W.recipes.length && W.fiches && Object.keys(W.fiches).length && typeof W.chefRecette === "function"; }, 60000);
     man = await fetch("audio/index.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("audio/index.json introuvable"); return r.json(); });
   } catch (e) {
-    $("analyse").innerHTML = '<span class="ko">Analyse impossible : ' + e.message + '.</span> Vérifie que cette page est bien ouverte depuis ton site (même adresse que les recettes) et que la dernière version de index.html est en ligne.';
+    $("analyse").innerHTML = '<span class="ko">Analyse impossible : ' + e.message + '.</span> Ouvre cette page depuis ton site (même adresse que les recettes).';
     return;
   }
-  var phrases = {}, nbRecettes = 0;
-  W.recipes.forEach(function (r) {
-    var f = W.fiches[r.slug]; if (!f) return;
-    var R = W.chefRecette(r, f); if (!R.steps.length) return; nbRecettes++;
-    window.ChefVideo._buildClips(R).forEach(function (c) { phrases[window.ChefVideo._hash(c.text)] = c.text; });
-  });
+  var phrases = {}, nbL = 0, nbR = 0;
+  function ajoute(R) { window.ChefVideo._buildClips(R).forEach(function (c) { phrases[window.ChefVideo._hash(c.text)] = c.text; }); }
+  W.recipes.forEach(function (r) { var f = W.fiches[r.slug]; if (!f) return; var R = W.chefRecette(r, f); if (!R.steps.length) return; nbL++; ajoute(R); });
+  if (typeof RECETTES !== "undefined") RECETTES.forEach(function (r) { if (r.steps && r.steps.length) { nbR++; ajoute(recetteRapide(r)); } });
+  var tout = $("tout").checked, google = { f: /Chirp3/i.test(((man.voices || {}).f || {}).id || ""), m: /Chirp3/i.test(((man.voices || {}).m || {}).id || "") };
   todo = [];
   ["f", "m"].forEach(function (ch) {
-    Object.keys(phrases).forEach(function (h) { if (!(man[ch] && man[ch][h])) todo.push({ ch: ch, h: h, t: phrases[h] }); });
+    Object.keys(phrases).forEach(function (h) {
+      var deja = man[ch] && man[ch][h];
+      if (!deja || (tout && !google[ch])) todo.push({ ch: ch, h: h, t: phrases[h] });
+    });
   });
   var total = Object.keys(phrases).length;
   var car = { f: 0, m: 0 }; todo.forEach(function (x) { car[x.ch] += x.t.length; });
-  $("analyse").innerHTML = nbRecettes + " recettes lues, " + total + " phrases distinctes. <b>" + todo.filter(function (x) { return x.ch === "f"; }).length +
-    " phrases</b> sans voix pour Léa et <b>" + todo.filter(function (x) { return x.ch === "m"; }).length + "</b> pour Hugo, soit environ <b>" +
-    (car.f + car.m).toLocaleString("fr-FR") + " caractères</b> à facturer par ElevenLabs (" + car.f.toLocaleString("fr-FR") + " + " + car.m.toLocaleString("fr-FR") + ").";
-  ["f", "m"].forEach(function (ch) {
-    var v = man.voices && man.voices[ch] || {};
-    if (!$("voix_" + ch).value) $("voix_" + ch).value = v.id || "";
-    $("nom_" + ch).textContent = v.name ? "Voix utilisée jusqu’ici : " + v.name : "";
-  });
-  if (!$("modele").value) $("modele").value = man.model || "eleven_multilingual_v2";
+  $("analyse").innerHTML = nbL + " recettes du Livre et " + nbR + " recettes rapides, " + total.toLocaleString("fr-FR") + " phrases distinctes. <b>" +
+    todo.filter(function (x) { return x.ch === "f"; }).length.toLocaleString("fr-FR") + "</b> à enregistrer pour Léa et <b>" +
+    todo.filter(function (x) { return x.ch === "m"; }).length.toLocaleString("fr-FR") + "</b> pour Hugo, soit <b>" +
+    (car.f + car.m).toLocaleString("fr-FR") + " caractères</b> (Léa " + car.f.toLocaleString("fr-FR") + ", Hugo " + car.m.toLocaleString("fr-FR") +
+    "). Les voix Chirp 3 HD sont gratuites jusqu’à 1 million de caractères par mois.";
   $("lancer").disabled = !todo.length; $("essai_f").disabled = !todo.length; $("essai_m").disabled = !todo.length;
-  $("preparer").disabled = !Object.keys(blobs.f).length && !Object.keys(blobs.m).length;
   if (!todo.length) $("analyse").innerHTML += ' <span class="ok">Tout est déjà couvert.</span>';
-  $("etat").textContent = todo.length ? "Prêt : " + todo.length + " enregistrements à produire." : "Rien à générer.";
+  $("etat").textContent = todo.length ? "Prêt : " + todo.length.toLocaleString("fr-FR") + " enregistrements à produire." : "Rien à générer.";
 }
+$("tout").onchange = analyser;
 
-/* ---------- Appel ElevenLabs ---------- */
+/* ---------- Appel Google Cloud Text-to-Speech ---------- */
 async function synthese(item) {
   var voix = $("voix_" + item.ch).value.trim();
-  var url = "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voix) + "?output_format=" + encodeURIComponent($("format").value);
   var corps = JSON.stringify({
-    text: item.t, model_id: $("modele").value.trim(),
-    voice_settings: { stability: +$("stab").value, similarity_boost: +$("sim").value, style: +$("style").value, use_speaker_boost: $("boost").value === "1" }
+    input: { text: item.t },
+    voice: { languageCode: voix.slice(0, 5) || "fr-FR", name: voix },
+    audioConfig: { audioEncoding: "MP3", speakingRate: +$("vitesse").value }
   });
   for (var essai = 0; essai < 5; essai++) {
     var r;
-    try { r = await fetch(url, { method: "POST", headers: { "xi-api-key": KEY, "Content-Type": "application/json", "Accept": "audio/mpeg" }, body: corps }); }
-    catch (e) { if (essai < 4) { await pause(1500 * (essai + 1)); continue; } throw new Error("connexion impossible à ElevenLabs"); }
-    if (r.ok) { var b = await r.blob(); if (b.size < 1000) throw new Error("fichier audio vide"); return b; }
+    try { r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + encodeURIComponent(KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: corps }); }
+    catch (e) { if (essai < 4) { await pause(1500 * (essai + 1)); continue; } throw new Error("connexion impossible à Google"); }
+    if (r.ok) {
+      var j = await r.json(); if (!j.audioContent) throw new Error("réponse sans audio");
+      var bin = atob(j.audioContent), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      if (u8.length < 800) throw new Error("fichier audio vide");
+      return new Blob([u8], { type: "audio/mpeg" });
+    }
     if (r.status === 429 || r.status >= 500) { await pause(2500 * (essai + 1)); continue; }
-    var msg = ""; try { var j = await r.json(); msg = j.detail && (j.detail.message || j.detail) || ""; if (typeof msg !== "string") msg = JSON.stringify(msg); } catch (e) {}
-    var err = new Error("erreur " + r.status + (msg ? " : " + msg : "")); err.statut = r.status; err.fatale = (r.status === 401 || r.status === 402 || /quota/i.test(msg)); throw err;
+    var msg = ""; try { var e2 = await r.json(); msg = e2.error && e2.error.message || ""; } catch (e) {}
+    var err = new Error("erreur " + r.status + (msg ? " : " + msg : "")); err.fatale = (r.status === 400 && /key|clé|API/i.test(msg)) || r.status === 401 || r.status === 403; throw err;
   }
   throw new Error("trop de tentatives (limite de débit ?)");
 }
 
-function cleOk() { KEY = $("cle").value.trim(); if (!KEY) { alert("Colle d’abord ta clé ElevenLabs (étape 2)."); return false; } return true; }
+function cleOk() { KEY = $("cle").value.trim(); if (!KEY) { alert("Colle d’abord ta clé Google Cloud (étape 2)."); return false; } return true; }
 
 ["f", "m"].forEach(function (ch) {
   $("essai_" + ch).onclick = async function () {
@@ -204,7 +198,7 @@ function maj() {
   var fait = Object.keys(blobs.f).length + Object.keys(blobs.m).length;
   var qui = $("qui").value, n = fait + todo.filter(function (x) { return !blobs[x.ch][x.h] && qui.indexOf(x.ch) >= 0; }).length;
   $("progres").style.width = (n ? Math.round(100 * fait / n) : 0) + "%";
-  $("etat").textContent = fait + " / " + n + " enregistrements prêts.";
+  $("etat").textContent = fait.toLocaleString("fr-FR") + " / " + n.toLocaleString("fr-FR") + " enregistrements prêts.";
   $("preparer").disabled = !fait;
 }
 $("lancer").onclick = async function () {
@@ -213,7 +207,7 @@ $("lancer").onclick = async function () {
   var restants = todo.filter(function (x) { return !blobs[x.ch][x.h] && qui.indexOf(x.ch) >= 0; });
   if (!restants.length) { alert("Rien à générer pour cette sélection."); return; }
   var car = restants.reduce(function (a, x) { return a + x.t.length; }, 0);
-  if (!confirm("Lancer " + restants.length + " enregistrements (environ " + car.toLocaleString("fr-FR") + " caractères facturés) ?")) return;
+  if (!confirm("Lancer " + restants.length.toLocaleString("fr-FR") + " enregistrements (environ " + car.toLocaleString("fr-FR") + " caractères) ?")) return;
   enCours = true; arret = false; $("lancer").disabled = true; $("arreter").disabled = false;
   var nbErr = 0, i = 0, simult = +$("simult").value;
   async function ouvrier() {
@@ -258,7 +252,7 @@ async function preparer() {
   ["f", "m"].forEach(function (ch) { Object.keys(blobs[ch]).forEach(function (h) { liste.push({ ch: ch, h: h, blob: blobs[ch][h] }); }); });
   if (!liste.length) return;
   $("liens").textContent = "Préparation des fichiers…";
-  var TAILLE = 80, lots = [];
+  var TAILLE = 1000, lots = [];
   for (var i = 0; i < liste.length; i += TAILLE) {
     var fich = [];
     for (var j = i; j < Math.min(i + TAILLE, liste.length); j++) {
@@ -267,11 +261,18 @@ async function preparer() {
     lots.push(await zipper(fich));
   }
   var ver = Date.now().toString(36), m2 = JSON.parse(JSON.stringify(man));
+  /* passage complet aux voix Google : on repart d'un index propre pour chaque voix entièrement refaite */
+  var refait = { f: false, m: false };
+  ["f", "m"].forEach(function (ch) { var a = todo.filter(function (x) { return x.ch === ch; }); refait[ch] = a.length && a.every(function (x) { return blobs[ch][x.h]; }) && $("tout").checked; });
+  ["f", "m"].forEach(function (ch) { if (refait[ch]) m2[ch] = {}; });
   liste.forEach(function (x) { m2[x.ch] = m2[x.ch] || {}; m2[x.ch][x.h] = ver; });
+  m2.voices = m2.voices || {};
+  ["f", "m"].forEach(function (ch) { if (Object.keys(blobs[ch]).length) m2.voices[ch] = { id: $("voix_" + ch).value.trim(), name: $("voix_" + ch).value.trim().replace(/^fr-FR-Chirp3-HD-/, "") + " (Google Chirp 3 HD)" }; });
+  if (refait.f && refait.m) m2.model = "google-chirp3-hd";
   m2.updated = new Date().toISOString();
   var box = $("liens"); box.textContent = "";
   lots.forEach(function (b, k) {
-    var a = document.createElement("a"); a.className = "dl"; a.href = URL.createObjectURL(b); a.download = "voix-lot-" + (k + 1) + ".zip";
+    var a = document.createElement("a"); a.className = "dl"; a.href = URL.createObjectURL(b); a.download = "voix-google-lot-" + (k + 1) + ".zip";
     var n = Math.min(TAILLE, liste.length - k * TAILLE); a.textContent = "⬇ Lot " + (k + 1) + " sur " + lots.length + " (" + n + " fichiers)"; box.appendChild(a);
   });
   var aj = document.createElement("a"); aj.className = "dl"; aj.style.background = "#cdeccb";
