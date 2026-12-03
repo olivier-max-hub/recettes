@@ -280,7 +280,7 @@ function buildClips(R) {
   var main = foodOf((R.ingredients || []).join(" ") + " " + R.name);
   var phr = CAT_PHR[(R.cat || "").toLowerCase()];
   clips.push({ group: "Introduction", badge: "Introduction", label: "Bienvenue", step: null, food: main,
-    text: "Bonjour, et bienvenue dans ma cuisine ! Aujourd’hui, on prépare : " + R.name + "." + (vege ? " C’est une recette végétarienne" + (phr ? ", idéale pour " + phr : "") + "." : phr ? " Idéal pour " + phr + "." : ""),
+    text: "Bonjour, et bienvenue dans la cuisine ! Aujourd’hui, on prépare : " + R.name + "." + (vege ? " C’est une recette végétarienne" + (phr ? ", idéale pour " + phr : "") + "." : phr ? " Idéal pour " + phr + "." : ""),
     acts: [{ scene: "intro", g: "wave", pos: 0 }] });
   if (R.ingredients && R.ingredients.length) {
     clips.push({ group: "Introduction", badge: "Ingrédients", label: "Les ingrédients", step: null, ingr: true, food: main,
