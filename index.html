@@ -474,8 +474,11 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
 
 var fiches={},viaList=false;
 /* 02/12 : calendrier des saisons (#avec-poireau) : synonymes et expressions à ne pas confondre */
-var ING_ALIAS={"laitue":["laitue","salade"],"courge":["courge","butternut","potiron","potimarron","citrouille"],"chou romanesco":["romanesco"],"celeri branche":["celeri branche","branche de celeri","celeri"],"celeri rave":["celeri rave","celeri"],"frisee":["frisee","chicoree"],"brugnon":["brugnon","nectarine"],"nectarine":["nectarine","brugnon"],"mandarine":["mandarine","clementine"],"physalis":["physalis"],"kaki":["kaki"]};
-var ING_EXCL={"chou":/chou(x)? (fleur|de bruxelles|romanesco)/g,"pomme":/pommes? de terre/g,"mure":/(banane|mangue|avocat|poire|tomate|peche|abricot|fruit|kiwi)s? (bien |tres )?(mur|mure|murs|mures)( |$)|mures? mais/g,"orange":/(lentilles?|patates?) (corail|douces?)/g};
+var ING_ALIAS={"laitue":["laitue","salade","sucrine","romaine"],"courge":["courge","butternut","potiron","potimarron","citrouille"],"chou romanesco":["romanesco"],"celeri branche":["celeri branche","branche de celeri"],"celeri rave":["celeri rave"],"frisee":["frisee","chicoree"],"brugnon":["brugnon","nectarine"],"nectarine":["nectarine","brugnon"],"mandarine":["mandarine","clementine"],"physalis":["physalis"],"kaki":["kaki"]};
+var ING_EXCL={"chou":/chou(x)? (fleur|de bruxelles|romanesco)/g,"pomme":/pommes? de terre/g,"mure":/\b(?!de |des |g |kg |aux |et |les |la |grammes )[a-z]+ (fraiches? )?(bien |tres )?(mur|mure|murs|mures)(?= |$)|mures? mais/g,"orange":/(lentilles?|patates?) (corail|douces?)/g,
+  /* 05/12 : faux amis du calendrier des saisons */
+  "laitue":/salades? (de|d|aux?|composee|grecque|tiedes?|fraiches?|croquantes?|complete|mediterraneenne|coleslaw)( |$)/g,"frisee":/chicoree (soluble|en poudre|liquide)|brulee a la chicoree/g,"cerise":/tomates? cerises?/g,
+  "noix":/noix (de|d) (coco|muscade|beurre|cajou|saint jacques|st jacques|pecan|macadamia|veau)/g,"noisette":/noisettes? de beurre|beurre noisette/g,"fenouil":/graines? de fenouil/g};
 function toTop(){window.scrollTo({top:0,behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function noLinks(t){
