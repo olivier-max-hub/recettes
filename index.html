@@ -904,7 +904,7 @@ function selBar(){var d=document.createElement("div");d.className="selbar";var t
 function ouvreSel(h){var nom=h.indexOf("plat-")===0,mots=h.slice(5).split(",").filter(Boolean);if(!mots.length)return false;
   var syn=!nom&&mots.length===1&&ING_ALIAS[mots[0].replace(/-/g," ")];
   sel={nom:nom,titre:mots.map(function(m){return m.replace(/-/g," ")}).join(", "),
-    re:(syn?syn.map(function(x){return x.replace(/ /g,"-")}):mots).map(function(m){return new RegExp(" "+m.split("-").map(function(w){return w+"(s|x)?"}).join(" ")+" ")})};
+    re:(syn?syn.map(function(x){return x.replace(/ /g,"-")}):mots).map(function(m){return new RegExp(" "+m.split("-").map(function(w){return w+"(s|x)?"}).join(" ")+" "+(m==="pomme"?"(?!de terre )":""))})}; /* 05/12/2026 : « pomme » ne remonte pas les pommes de terre */
   if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}
   if(current)hideRecipe();cat="Tout";query="";$("q").value="";track("selection",h);renderChips();renderList();toTop();return true}
 function ouvreSaison(){sel={saison:true,titre:window.CookSaison?CookSaison.nomMois:""};
