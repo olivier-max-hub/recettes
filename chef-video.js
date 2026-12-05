@@ -218,10 +218,21 @@ function imperative(sentence) {
 }
 function speakable(s) {
   return String(s).replace(/c\. ?à ?c\.?/gi, "cuillère à café").replace(/c\. ?à ?s\.?/gi, "cuillère à soupe")
-    .replace(/\bcac\b/gi, "cuillère à café").replace(/\bcas\b/gi, "cuillère à soupe")
+    .replace(/(\d|½|¼|¾)\s*cac\b/gi, "$1 cuillère à café").replace(/(\d|½|¼|¾)\s*cas\b/gi, "$1 cuillère à soupe") /* 05/12/2026 : « cas » seulement après un nombre (« Dans ce cas » restait lu « cuillère à soupe ») */
     .replace(/(\d+)\s?kg\b/g, "$1 kilo").replace(/(\d+)\s?g\b/g, "$1 grammes").replace(/(\d+)\s?cl\b/g, "$1 centilitres").replace(/(\d+)\s?ml\b/g, "$1 millilitres")
     .replace(/(\d+)\s?°\s?C?/g, "$1 degrés").replace(/(\d+)\s?min\b/g, "$1 minutes").replace(/(\d+)\s?mn\b/g, "$1 minutes").replace(/(\d+)\s?h\b/g, "$1 heure")
-    .replace(/\bth\.?\s?(\d+)/gi, "thermostat $1");
+    .replace(/\bth\.?\s?(\d+)/gi, "thermostat $1")
+    .replace(/(^|[\s,:;(])1 ([a-zà-ÿœ]+)/gi, function (a, av, mot) { return av + (estFeminin(mot) ? "une " : "un ") + mot; });
+}
+/* 05/12/2026 — « 1 carotte » était lu « un carotte » : on écrit « un » ou « une » selon le genre du mot qui suit */
+var FEM_SANS_E = /^(noix|fois|cuillerée|part|dent|mesure)$/i;
+var MASC_EN_E = /^(litre|décilitre|centilitre|millilitre|gramme|kilogramme|verre|concombre|zeste|cube|pamplemousse|beurre|fromage|piment|morceau|jaune|blanc|grappe|légume|artichaute|chou-fleur|filet|reste|peu|pavé|lardon|bouquet|sachet|pot|bol|trait|doigt|brin|clou|bâton|paquet|rouleau|magret|avocat|citron|oignon|œuf|oeuf|poireau|navet|panais|fenouil|radis|melon|potimarron|rutabaga|céleri|brocoli|ananas|poivron|chou|yaourt|kilo|grain|steak|demi|quart|tiers|crabe|homard|lapin|canard|poulet|saumon|thon|cabillaud|maquereau|calamar|poulpe|crème)$/i;
+function estFeminin(mot) {
+  var m = mot.toLowerCase(); if (!/^(noix|fois|radis|ananas|panais)$/.test(m)) m = m.replace(/s$/, "");
+  if (m === "crème") return true;
+  if (FEM_SANS_E.test(m)) return true;
+  if (MASC_EN_E.test(m)) return false;
+  return /e$/.test(m);
 }
 var DOMAIN = /\b[\w-]+\.(?:com|net|fr|org|be|ch|ca|eu|info)\b\S*/gi;
 function sentences(t) {
