@@ -438,7 +438,7 @@ var FA=window.CookFiltres?CookFiltres.lire():[];
 function okL(r){return!FA.length||CookFiltres.okTexte(CookFiltres.texteFiche(r.name,fiches[r.slug],r.type),FA)}
 function okRap(r){return!FA.length||CookFiltres.ok(CookFiltres.texteFriscan(r,typeof ING!=="undefined"?ING:null),FA)}
 function noteFiltres(box){if(!FA.length)return;var p=el("p","fnote","🥗 Recettes "+CookFiltres.libelle(FA)+" · ");var a=el("a",null,"modifier");a.href="../cookapli/perso.html";p.appendChild(a);box.appendChild(p)}
-function renderList(){var box=$("list");box.textContent="";
+function renderList(){var box=$("list");box.textContent="";setStatus(null);
   if(cat===CHRONO&&!pick){renderChrono(box);return}
   if(pick)box.appendChild(pickBar());
   else if(sel)box.appendChild(selBar());
@@ -449,6 +449,7 @@ function renderList(){var box=$("list");box.textContent="";
   var q=srch(query);
   if(!(isMobile()&&cat==="Tout"&&!query.trim()&&!pick))noteFiltres(box);
   var items=recipes.filter(function(r){return(cat==="Tout"||r.cat===cat)&&okL(r)&&(!q||srch(r.name+" "+r.type+" "+r.region).indexOf(q)>=0)&&(!sel||pick||selOk(r,srch))});
+  if(sel&&!pick)setStatus(items.length);
   if(!items.length){var p=document.createElement("p");p.className="msg";p.textContent=isGaspi(cat)&&!query.trim()?"Cette rubrique accueillera bientôt des recettes et des idées anti-gaspi":"Aucune recette ne correspond.";box.appendChild(p);return}
   /* choix pour le menu Équilibre alimentaire : de la moins calorique à la plus calorique, recettes sans calories à la fin */
   if(pick||EQUILIBRE){items=items.slice().sort(function(a,b){return kcLivre(a)-kcLivre(b)});
@@ -841,6 +842,7 @@ function renderChrono(box){
   else if(EQUILIBRE){var kcR=function(it){if(it.l)return kcLivre(it.l);var k=it.f.ing&&typeof ING!=="undefined"&&typeof CookBudget!=="undefined"&&CookBudget.kcalFriscan?CookBudget.kcalFriscan(it.f,ING):null;return k||Infinity};
     items.forEach(function(it){it.kc=kcR(it)});items.sort(function(a,b){return a.kc-b.kc||a.min-b.min})}
   items=saisonDabord(items,function(it){return it.l?CookSaison.texteFiche(it.l.name,fiches[it.l.slug]):CookSaison.texteRapide(it.f,typeof ING!=="undefined"?ING:null)});
+  if(rapides||items.length)setStatus(items.length);
   box.appendChild(el("p","picksort",(PETIT_BUDGET?"Petit budget : de la moins chère à la plus chère. ":EQUILIBRE?"De saison d’abord, puis de la moins à la plus calorique. ":"")+"Des recettes prêtes en 30 minutes au maximum, préparation et cuisson comprises : celles du Livre et les recettes rapides de Cookapli, qui s’ouvrent dans « Mes réserves »."));
   if(!rapides&&!items.length){box.appendChild(el("p","msg","Chargement des recettes rapides…"));return}
   if(!items.length){box.appendChild(el("p","msg","Aucune recette ne correspond."));return}
@@ -931,7 +933,9 @@ $("shareLink").addEventListener("click",function(e){e.preventDefault();track("pa
 function setup(){var p=document.createElement("div");p.className="msg";
   p.innerHTML="<b>Dernière étape :</b> dans ta feuille Google Sheets, va dans <i>Fichier, Partager, Publier sur le Web</i>, choisis l’onglet « Liste de recettes » et le format « Valeurs séparées par des virgules (.csv) », puis clique sur Publier. Colle le lien obtenu dans <code>CSV_URL</code> au début du script de ce fichier.";
   $("list").appendChild(p);$("status").textContent="Liste non connectée"}
-function show(rows,note){recipes=parse(rows);$("status").textContent=recipes.length+" recettes"+note;renderChips();renderList();route()}
+/* 05/12/2026 : sous-titre = nombre total de recettes, ou nombre de recettes proposées sur la page (30 minutes chrono, recettes avec un ingrédient de saison) */
+var STATUS_NOTE="";function setStatus(n){var st=$("status");if(!st||!recipes.length)return;st.textContent=n==null?recipes.length+" recettes"+STATUS_NOTE:n+(n>1?" recettes proposées":" recette proposée")}
+function show(rows,note){recipes=parse(rows);STATUS_NOTE=note;$("status").textContent=recipes.length+" recettes"+note;renderChips();renderList();route()}
 function load(){
   if(!CSV_URL){setup();return}
   fetch(CSV_URL+(CSV_URL.indexOf("?")<0?"?":"&")+"t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
