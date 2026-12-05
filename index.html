@@ -187,6 +187,8 @@ body.picking #chips{display:none}
 .chip.chipgaspi[aria-pressed=true]{background:#9fd89a;border-color:#9fd89a}
 .chip.chipchrono{background:#c9e1fb;color:#0b4f59;border-color:#9cc6f2;font-weight:700}
 .chip.chipchrono[aria-pressed=true]{background:#9cc6f2;border-color:#9cc6f2}
+.chip.chipsaison{background:#ffe3c2;color:#000;border-color:#ffc98a;font-weight:700}
+.chip.chipsaison[aria-pressed=true]{background:#ffc98a;border-color:#ffc98a}
 a.card{text-decoration:none}
 .iamini{position:absolute;top:8px;left:8px;z-index:2;background:rgba(0,0,0,.6);color:#fff;font:700 .7rem/1 Arial,sans-serif;padding:3px 6px;border-radius:6px}
 .vegtag.eqveg{display:table;margin:4px 0 2px}
@@ -275,7 +277,7 @@ h3.eqh{max-width:640px;margin:18px auto 10px;color:var(--acc);font-size:1.3rem;l
 <a class="chef chef-f" id="toqueF" href="#commentaire" draggable="false" hidden><svg viewBox='0 0 100 100' aria-hidden='true' focusable='false'><g stroke='#0f6b78' stroke-width='3' stroke-linejoin='round'><circle cx='30' cy='27' r='16' fill='#fff'/><circle cx='50' cy='19' r='19' fill='#fff'/><circle cx='70' cy='27' r='16' fill='#fff'/><circle cx='50' cy='66' r='28' fill='#fbd9b5'/><rect x='25' y='36' width='50' height='14' rx='5' fill='#d9f0f3'/></g><circle cx='40' cy='65' r='3.2' fill='#1f2a24'/><circle cx='60' cy='65' r='3.2' fill='#1f2a24'/><circle cx='33' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><circle cx='67' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><path d='M38 75Q50 89 62 75' fill='none' stroke='#1f2a24' stroke-width='3' stroke-linecap='round'/></svg><span>Commentaire</span></a>
 <div id="toast" role="status"></div>
 <script src="../cookapli/budget.js?v=3"></script>
-<script src="calories.js?v=10"></script>
+<script src="calories.js?v=11"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
 <script src="../cookapli/saison.js?v=2"></script>
@@ -416,6 +418,7 @@ function renderChips(){var names=catList().map(function(c){return c.name}),cats=
   chip("Tout");
   [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href=FRISCAN+"#"+x[1];l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
   var chb=document.createElement("button");chb.className="chip chipchrono";chb.textContent="⏱️ "+CHRONO;chb.setAttribute("aria-pressed",cat===CHRONO);chb.onclick=function(){location.hash="chrono"};box.appendChild(chb);
+  var chs=document.createElement("button");chs.className="chip chipsaison";chs.textContent="🍂 Recettes de saison";chs.setAttribute("aria-pressed",!!(sel&&sel.saison));chs.onclick=function(){if(location.hash==="#saison")ouvreSaison();else location.hash="saison"};box.appendChild(chs);
   var eq=document.createElement("button");eq.className="chip chipeq";eq.textContent="⚖️ Équilibre alimentaire";eq.onclick=function(){location.hash="equilibre"};box.appendChild(eq);
   names.filter(isGaspi).concat(names.filter(function(c){return!isGaspi(c)})).forEach(chip)}
 /* informations des pastilles affichées sur chaque miniature (recettes dont les informations sont validées) */
@@ -634,7 +637,7 @@ var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
   var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
-  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=24").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=26").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
 function ckGuess(t){if(typeof ING==="undefined")return null;var txt=ckNorm(t),best=null,bi=1e9,bl=0;
@@ -885,29 +888,37 @@ function renderCats(box){var nav=document.createElement("nav");nav.className="ca
     var a=document.createElement("a");a.className="catb";a.href=FRISCAN+"#"+x[2];a.style.background="linear-gradient(135deg,"+TR(x[4][0])+","+TR(x[4][1])+")";
     var t=document.createElement("span"),b=document.createElement("b");b.textContent=x[0];var sm=document.createElement("small");sm.textContent=x[1];t.appendChild(b);t.appendChild(sm);
     var ill=document.createElement("span");ill.className="ill";ill.textContent=x[3];ill.setAttribute("aria-hidden","true");a.appendChild(t);a.appendChild(ill);nav.appendChild(a)});
-  nav.appendChild(ch);nav.appendChild(eq);
+  /* 03/12/2026 : tuile « Recettes de saison », juste sous « 30 minutes chrono » */
+  var sa=document.createElement("a");sa.className="catb";sa.href="#saison";sa.style.background="linear-gradient(135deg,"+TR("#ffe3c2")+","+TR("#ffc98a")+")";
+  var st=document.createElement("span"),sb=document.createElement("b");sb.textContent="Recettes de saison";var ss=document.createElement("small");ss.textContent="Les fruits et légumes du moment"+(window.CookSaison?" ("+CookSaison.nomMois+")":"");st.appendChild(sb);st.appendChild(ss);
+  var si=document.createElement("span");si.className="ill";si.textContent="🍂";si.setAttribute("aria-hidden","true");sa.appendChild(st);sa.appendChild(si);
+  nav.appendChild(ch);nav.appendChild(sa);nav.appendChild(eq);
   var cl=catList().map(function(c,i){return{c:c,i:i}});
   cl.filter(function(x){return isGaspi(x.c.name)}).concat(cl.filter(function(x){return!isGaspi(x.c.name)})).forEach(function(x){var c=x.c,i=x.i;var a=document.createElement("a");a.className="catb";a.href=isGaspi(c.name)?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);var p=catPal(c.name,i);a.style.background="linear-gradient(135deg,"+TR(p[0])+","+TR(p[1])+")";
     var t=document.createElement("span");var b=document.createElement("b");b.textContent=c.name;var sm=document.createElement("small");sm.textContent=isGaspi(c.name)?"Fiches pratiques pour ne rien gaspiller":c.n?c.n+(c.n>1?" recettes":" recette"):"Bientôt des recettes";t.appendChild(b);t.appendChild(sm);
     var ill=document.createElement("span");ill.className="ill";ill.textContent=catIcon(c.name);ill.setAttribute("aria-hidden","true");
     a.appendChild(t);a.appendChild(ill);nav.appendChild(a)});
   box.appendChild(nav)}
-function selOk(r,srch){if(!sel.nom&&/^Pr[ée]paration/.test(r.cat||""))return false;var t=r.name;if(!sel.nom){var f=fiches[r.slug];if(f&&f.ing)t+=" "+f.ing.map(function(it){return it.t||""}).join(" ")}
+function selOk(r,srch){if(sel.saison)return!!window.CookSaison&&CookSaison.ok(CookSaison.texteFiche(r.name,fiches[r.slug]));if(!sel.nom&&/^Pr[ée]paration/.test(r.cat||""))return false;var t=r.name;if(!sel.nom){var f=fiches[r.slug];if(f&&f.ing)t+=" "+f.ing.map(function(it){return it.t||""}).join(" ")}
   t=" "+srch(t)+" ";if(!sel.nom&&ING_EXCL[sel.titre])t=t.replace(ING_EXCL[sel.titre]," ");return sel.re.some(function(re){return re.test(t)})}
-function selBar(){var d=document.createElement("div");d.className="selbar";var t=document.createElement("b");t.textContent=(sel.nom?"Recettes : ":"Recettes avec : ")+sel.titre;
+function selBar(){var d=document.createElement("div");d.className="selbar";var t=document.createElement("b");t.textContent=sel.saison?"🍂 Recettes de saison · "+sel.titre:(sel.nom?"Recettes : ":"Recettes avec : ")+sel.titre;
   var a=document.createElement("a");a.className="btn";a.href="#";a.textContent="Tout le Livre";a.onclick=function(){sel=null;setTimeout(renderList,0)};d.appendChild(t);d.appendChild(a);return d}
 function ouvreSel(h){var nom=h.indexOf("plat-")===0,mots=h.slice(5).split(",").filter(Boolean);if(!mots.length)return false;
   var syn=!nom&&mots.length===1&&ING_ALIAS[mots[0].replace(/-/g," ")];
   sel={nom:nom,titre:mots.map(function(m){return m.replace(/-/g," ")}).join(", "),
-    re:(syn?syn.map(function(x){return x.replace(/ /g,"-")}):mots).map(function(m){return new RegExp(" "+m.split("-").map(function(w){return w+"(s|x)?"}).join(" ")+" ")})};
+    re:(syn?syn.map(function(x){return x.replace(/ /g,"-")}):mots).map(function(m){return new RegExp(" "+m.split("-").map(function(w){return w+"(s|x)?"}).join(" ")+" "+(m==="pomme"?"(?!de terre )":""))})}; /* 05/12/2026 : « pomme » ne remonte pas les pommes de terre */
   if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}
   if(current)hideRecipe();cat="Tout";query="";$("q").value="";track("selection",h);renderChips();renderList();toTop();return true}
+function ouvreSaison(){sel={saison:true,titre:window.CookSaison?CookSaison.nomMois:""};
+  if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}
+  if(current)hideRecipe();cat="Tout";query="";$("q").value="";track("categorie","Recettes de saison");renderChips();renderList();toTop()}
 function backBar(){var d=document.createElement("div");d.className="backbar";var a=document.createElement("a");a.className="btn alt";a.href="#";a.textContent="← Catégories";var w=document.createElement("div");w.className="cwrap";var t=document.createElement("b");t.className="cpill";t.textContent=cat;
   var i=catList().map(function(c){return c.name}).indexOf(cat);if(i<0)i=0;var p=catPal(cat,i);t.style.background="linear-gradient(135deg,"+p[0]+","+p[1]+")";
   w.appendChild(t);d.appendChild(a);d.appendChild(w);return d}
 function route(){var h=decodeURIComponent(location.hash.slice(1));
   if(h==="equilibre"){if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}if(current)hideRecipe();showEq();return}
   hideEq();
+  if(h==="saison"){ouvreSaison();return}
   if(h.indexOf("avec-")===0||h.indexOf("plat-")===0){if(ouvreSel(h))return}
   if(h.indexOf("menu-")===0){var mc=h.slice(5),cn0=courseCat(mc);if(current)hideRecipe();
     if(!cn0){if(recipes.length){toast("Rubrique introuvable : impossible de choisir ce plat pour le moment.");location.replace("#equilibre")}return}
