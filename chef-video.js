@@ -177,7 +177,7 @@ var CSS = `
 var CHEFS = { f: { name: "Léa", role: "Cuisinière", pitch: 1.12 }, m: { name: "Hugo", role: "Cuisinier", pitch: 0.82 } };
 
 /* ---------------- Texte → français parlé ---------------- */
-var IRREG = { jeter: "jette", rejeter: "rejette", prélever: "prélève", lever: "lève", soulever: "soulève", peler: "pèle", appeler: "appelle", acheter: "achète", ficeler: "ficelle", feuilleter: "feuillette", tenir: "tiens", maintenir: "maintiens", retenir: "retiens", venir: "viens", offrir: "offre", cueillir: "cueille", bouillir: "fais bouillir", frire: "fais frire", rôtir: "fais rôtir", mettre: "mets", faire: "fais", prendre: "prends", cuire: "fais cuire", battre: "bats", remettre: "remets", couvrir: "couvre", ouvrir: "ouvre", servir: "sers", répartir: "répartis", laisser: "laisse", rendre: "rends", sortir: "sors", recouvrir: "recouvre", plonger: "plonge", manger: "mange", dissoudre: "dissous", moudre: "mouds", peindre: "peins", étendre: "étends" };
+var IRREG = { jeter: "jette", rejeter: "rejette", prélever: "prélève", lever: "lève", soulever: "soulève", peler: "pèle", appeler: "appelle", acheter: "achète", ficeler: "ficelle", feuilleter: "feuillette", tenir: "tiens", maintenir: "maintiens", retenir: "retiens", venir: "viens", offrir: "offre", cueillir: "cueille", bouillir: "fais bouillir", frire: "fais frire", rôtir: "fais rôtir", mettre: "mets", faire: "fais", prendre: "prends", cuire: "fais cuire", battre: "bats", remettre: "remets", couvrir: "couvre", ouvrir: "ouvre", servir: "sers", répartir: "répartis", laisser: "laisse", rendre: "rends", sortir: "sors", recouvrir: "recouvre", plonger: "plonge", manger: "mange", dissoudre: "dissous", moudre: "mouds", peindre: "peins", étendre: "étends", fondre: "fais fondre", réduire: "réduis", attendre: "attends", reprendre: "reprends", rabattre: "rabats", étaler: "étale", répandre: "répands", tordre: "tords", plier: "plie", replier: "replie", déposer: "dépose" };
 function toTu(w) {
   var lw = w.toLowerCase();
   if (IRREG[lw]) return IRREG[lw];
@@ -187,6 +187,7 @@ function toTu(w) {
   return null;
 }
 var VERB = /^[a-zà-ÿ]+(er|ir|re|ez)$/i;
+var NON_VERBE = /^(sucre|beurre|poivre|lait|hier|fer|cuiller|plaisir|désir|avenir|saladier|papier|panier|tablier|évier|premier|dernier|léger|entier|dîner|déjeuner|soir|loisir|heure|chère|cher|hiver|super|clair|noir|tendre|libre|maigre|aigre|propre|entre|contre|autre|notre|votre|quatre|litre|centre|ordre|lustre|sabre)$/i;
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
 function imperative(sentence) {
@@ -207,7 +208,12 @@ function imperative(sentence) {
     if (!VERB.test(vb) || /^(le|la|les|une?|des|du|de|sucre|beurre|poivre|lait|eau|mettre)$/i.test(vb) && !IRREG[vb.toLowerCase()]) return a;
     var t = toTu(vb); return t ? c + " " + t : a;
   });
-  s = s.replace(/, ([a-zà-ÿ]+(?:er|ir))(?![a-zà-ÿ])/g, function (a, vb) { if (/^(sucre|beurre|poivre|lait|hier|fer|cuiller|plaisir|désir|avenir)$/i.test(vb)) return a; var t = toTu(vb); return t ? ", " + t : a; });
+  /* 05/12/2026 — tous les verbes d'action à l'infinitif passent au tutoiement, pas seulement le premier :
+     après une virgule, un deux-points ou un point-virgule (« dans un saladier, mettre » → « mets »), et après un mot d'enchaînement sans virgule (« En dernier ajouter » → « ajoute »). */
+  s = s.replace(/([,:;]) ([a-zà-ÿ]+(?:er|ir|re))(?![a-zà-ÿ’'-])/g, function (a, ponct, vb) {
+    if (NON_VERBE.test(vb) || (/re$/i.test(vb) && !IRREG[vb.toLowerCase()])) return a; var t = toTu(vb); return t ? ponct + " " + t : a; });
+  s = s.replace(/^(Ensuite|Enfin|En dernier|Puis|Après|Alors|Maintenant|Pour finir|Pour terminer|Au moment de servir|Juste avant de servir|Avant de servir) ([a-zà-ÿ]+(?:er|ir|re))(?![a-zà-ÿ’'-])/, function (a, mot, vb) {
+    if (NON_VERBE.test(vb) || (/re$/i.test(vb) && !IRREG[vb.toLowerCase()])) return a; var t = toTu(vb); return t ? mot + " " + t : a; });
   return s;
 }
 function speakable(s) {
