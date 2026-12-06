@@ -137,7 +137,7 @@ async function analyser() {
   ["f", "m"].forEach(function (ch) {
     Object.keys(phrases).forEach(function (h) {
       var deja = man[ch] && man[ch][h];
-      if (!deja || (tout && !google[ch])) todo.push({ ch: ch, h: h, t: phrases[h] });
+      if (!deja || (tout && !google[ch]) || ((man.pron || "0") !== PRON_V && aCorriger(phrases[h]))) todo.push({ ch: ch, h: h, t: phrases[h] });
     });
   });
   var total = Object.keys(phrases).length;
@@ -153,11 +153,16 @@ async function analyser() {
 }
 $("tout").onchange = analyser;
 
+/* ---------- Prononciation : le texte affiché ne change pas, seul ce que disent les chefs est corrigé ----------
+   Ajouter une ligne [mot écrit, mot prononcé] puis augmenter PRON_V : les phrases concernées seront réenregistrées. */
+var PRON = [[/\btirami ?sus?\b/gi, "tiramisou"]], PRON_V = "1";
+function prononce(t) { PRON.forEach(function (p) { t = t.replace(p[0], p[1]); }); return t; }
+function aCorriger(t) { return PRON.some(function (p) { p[0].lastIndex = 0; return p[0].test(t); }); }
 /* ---------- Appel Google Cloud Text-to-Speech ---------- */
 async function synthese(item) {
   var voix = $("voix_" + item.ch).value.trim();
   var corps = JSON.stringify({
-    input: { text: item.t },
+    input: { text: prononce(item.t) },
     voice: { languageCode: voix.slice(0, 5) || "fr-FR", name: voix },
     audioConfig: { audioEncoding: "MP3", speakingRate: +$("vitesse").value }
   });
@@ -263,12 +268,13 @@ async function preparer() {
   var ver = Date.now().toString(36), m2 = JSON.parse(JSON.stringify(man));
   /* passage complet aux voix Google : on repart d'un index propre pour chaque voix entièrement refaite */
   var refait = { f: false, m: false };
-  ["f", "m"].forEach(function (ch) { var a = todo.filter(function (x) { return x.ch === ch; }); refait[ch] = a.length && a.every(function (x) { return blobs[ch][x.h]; }) && $("tout").checked; });
+  ["f", "m"].forEach(function (ch) { var a = todo.filter(function (x) { return x.ch === ch; }); refait[ch] = a.length && a.every(function (x) { return blobs[ch][x.h]; }) && $("tout").checked && !/Chirp3/i.test(((man.voices || {})[ch] || {}).id || ""); });
   ["f", "m"].forEach(function (ch) { if (refait[ch]) m2[ch] = {}; });
   liste.forEach(function (x) { m2[x.ch] = m2[x.ch] || {}; m2[x.ch][x.h] = ver; });
   m2.voices = m2.voices || {};
   ["f", "m"].forEach(function (ch) { if (Object.keys(blobs[ch]).length) m2.voices[ch] = { id: $("voix_" + ch).value.trim(), name: $("voix_" + ch).value.trim().replace(/^fr-FR-Chirp3-HD-/, "") + " (Google Chirp 3 HD)" }; });
   if (refait.f && refait.m) m2.model = "google-chirp3-hd";
+  if (liste.length === todo.length) m2.pron = PRON_V;
   m2.updated = new Date().toISOString();
   var box = $("liens"); box.textContent = "";
   lots.forEach(function (b, k) {
