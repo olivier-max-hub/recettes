@@ -980,6 +980,8 @@ function catList(){var list=[],n={};recipes.forEach(function(r){if(!r.cat)return
 /* tuiles translucides, même style que l'accueil Cookapli (70 % de couleur) */
 function TR(c){return"color-mix(in srgb,"+c+" 70%,transparent)"}
 /* 06/12/2026 — accueil du Livre au design de l'appli : raccourcis ronds, puis les catégories en cartes photo */
+/* 06/12/2026 : photo choisie par Olivier pour la carte de chaque catégorie (sinon la première recette avec photo) */
+var CAT_PHOTO={"aperitif":"rillettes-vegetales-lentilles-noix","entree":"flan-au-butternut","plat":"parmentier-de-saumon-et-de-patate-douce"};
 function renderCats(box){
   var w=document.createElement("div");w.className="lhome";
   var R=[["Possibles",FRISCAN+"#possibles","ok",'<path d="M5 12l5 5 9-10"/>'],["Presque prêtes",FRISCAN+"#presque","o",'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],["Max 30 min",FRISCAN+"#chrono","o",'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>'],["De saison","#saison","s",'<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>'],["Ton menu","#equilibre","g",'<path d="M5 12h3l2-5 4 10 2-5h3"/>']];
@@ -991,7 +993,7 @@ function renderCats(box){
   var cl=catList().map(function(c,i){return{c:c,i:i}});
   cl.filter(function(x){return!isGaspi(x.c.name)}).concat(cl.filter(function(x){return isGaspi(x.c.name)})).forEach(function(x){var c=x.c,i=x.i,ga=isGaspi(c.name);
     var a=document.createElement("a");a.className="lcat";a.href=ga?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);
-    var ph=recipes.filter(function(r){return r.cat===c.name&&r.img})[0],p=catPal(c.name,i);
+    var ph=recipes.filter(function(r){return r.cat===c.name&&r.img&&r.slug===CAT_PHOTO[slug(c.name)]})[0]||recipes.filter(function(r){return r.cat===c.name&&r.img})[0],p=catPal(c.name,i);
     var v=document.createElement("span");v.className="ph";v.style.background=p[0];
     if(ph&&!ga){var im=document.createElement("img");im.src=imgUrl(ph.img);im.alt="";im.loading="lazy";im.onerror=function(){im.remove()};v.appendChild(im)}
     var ic=document.createElement("span");ic.className="ic";ic.textContent=catIcon(c.name);ic.setAttribute("aria-hidden","true");v.appendChild(ic);
