@@ -338,7 +338,7 @@ header{border-radius:0 0 24px 24px}
 .eqt .ill{width:56px;height:56px;border-radius:50%;background:#e3f6f8;display:grid!important;place-items:center;font-size:1.8rem!important}
 .eqt{min-height:76px!important;padding:12px 16px!important}.eqt b{color:#0b4f59;font-size:1.25rem!important}.eqt .kc{font-size:.85rem}.eqt small{color:#3d5559;font-weight:700}
 </style>
-<script src="../cookapli/onglets.js?v=9"></script>
+<script src="../cookapli/onglets.js?v=10"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -839,6 +839,7 @@ function showRecipe(r,silent){
     if(typeof ING==="undefined")ckLoadING(function(){if(current===r)drawIng()});
     var cbx=coursesBtn(r,f,kf);cbx.classList.add("fcourses");sh.appendChild(cbx);
     var h2=el("div","fsech");h2.appendChild(el("h3",null,"Préparation"));sh.appendChild(h2);
+    if((f.steps||[]).length){var fc=el("button","fchef");fc.type="button";fc.innerHTML='<span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Léa ou Hugo</b><small>Ils te lisent chaque étape à voix haute</small></span>';fc.onclick=function(){chefOuvrir(r,f,0)};sh.appendChild(fc)}
     var st=el("div","rsteps"),k=0;
     (f.steps||[]).forEach(function(x){var t=net(x.t,r.name);if(!t)return;if(x.l){st.appendChild(el("p","rlabel",t))}else{k++;var d=el("div","rstep");d.appendChild(el("span","rnum",String(k)));d.appendChild(el("p",null,t));st.appendChild(d)}});
     var skipO=false;
@@ -852,7 +853,7 @@ function showRecipe(r,silent){
     /* barre fixe : aux courses + mode cuisine */
     var fbar=el("div","fbar"),bc=el("button","btn alt","+ Aux courses");bc.type="button";
     bc.onclick=function(){var ib2=cbx.querySelector("button");if(ib2&&!ib2.disabled){ib2.click();bc.disabled=true;bc.textContent="✓ Ajouté"}};fbar.appendChild(bc);
-    if((f.steps||[]).length){var mc=el("button","btn");mc.type="button";mc.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Mode cuisine';mc.onclick=function(){chefOuvrir(r,f,0)};fbar.appendChild(mc)}
+    if((f.steps||[]).length){var mc=el("button","btn");mc.type="button";mc.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Avec un chef';mc.onclick=function(){chefOuvrir(r,f,0)};fbar.appendChild(mc)}
     box.appendChild(fbar);
   }else{
     var id=(r.link.match(/\/d\/([\w-]+)/)||[])[1];
