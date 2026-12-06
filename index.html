@@ -303,6 +303,7 @@ body.view-recipe header{display:none}
 header{border-radius:0 0 24px 24px}
 .lhome{display:flex;flex-direction:column;gap:14px;padding-top:6px}
 .lraccs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.lraccs .cr{font-size:.62rem;padding:1px 5px}
 .lraccs a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#1f2a24;font-weight:800;font-size:.8rem;text-align:center;line-height:1.15;min-height:44px}
 .lraccs .r{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#e3f6f8;color:#0f6b78}
 .lraccs .r.ok{background:#e6f5ea;color:#1f6b3d}.lraccs .r.o{background:#fff1e2;color:#b05a10}.lraccs .r.s{background:#fdecd6;color:#9a4d00}.lraccs .r.g{background:#e9f6e2;color:#2b5a1f}
@@ -320,6 +321,7 @@ header{border-radius:0 0 24px 24px}
 /* 06/12/2026 : plus de bouton commentaire en haut de page ni flottant (le lien est en bas de page) */
 #toqueH,#toqueF,.chefpop{display:none!important}
 </style>
+<script src="../cookapli/onglets.js?v=8"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -961,7 +963,7 @@ function renderCats(box){
   var w=document.createElement("div");w.className="lhome";
   var R=[["Possibles",FRISCAN+"#possibles","ok",'<path d="M5 12l5 5 9-10"/>'],["Presque prêtes",FRISCAN+"#presque","o",'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],["Max 30 min","#chrono","o",'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>'],["De saison","#saison","s",'<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>'],["Ton menu","#equilibre","g",'<path d="M5 12h3l2-5 4 10 2-5h3"/>']];
   var ra=document.createElement("nav");ra.className="lraccs";ra.setAttribute("aria-label","Raccourcis");
-  R.forEach(function(x){var a=document.createElement("a");a.href=x[1];a.innerHTML='<span class="r '+x[2]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[3]+'</svg></span>'+x[0];ra.appendChild(a)});
+  R.forEach(function(x){var a=document.createElement("a");a.href=x[1];a.innerHTML='<span class="r '+x[2]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[3]+'</svg></span>'+x[0]+(x[1]==="#equilibre"&&window.CookFormules?CookFormules.badge("plus"):"");ra.appendChild(a)});
   w.appendChild(ra);
   var h=document.createElement("h2");h.className="lh";h.textContent="Toutes les recettes";w.appendChild(h);
   var g=document.createElement("nav");g.className="lcats";g.setAttribute("aria-label","Catégories");
@@ -1065,6 +1067,5 @@ if("serviceWorker" in navigator)addEventListener("load",function(){navigator.ser
   document.addEventListener("click",function(e){if(!pop.hidden&&!pop.contains(e.target)&&!th.contains(e.target))show(false)});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")show(false)})})();
 </script>
-<script src="../cookapli/onglets.js?v=7"></script>
 </body>
 </html>
