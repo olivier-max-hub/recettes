@@ -403,9 +403,9 @@ var AVERT_KCAL="Estimation indicative, sans aucune valeur médicale : les calori
    du référentiel Friscan (ckGuess), puis multipliée par son prix moyen. On affiche un niveau (€, €€, €€€). */
 var BU={};
 /* profil « Petit budget » (id antigaspi) : les recettes les moins chères d'abord */
-var PETIT_BUDGET=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&a.profil==="antigaspi")}catch(e){return false}})();
-/* profil « Équilibre alimentaire » : de la moins calorique à la plus calorique */
-var EQUILIBRE=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&a.profil==="equilibre")}catch(e){return false}})();
+var PETIT_BUDGET=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.budget)||a.profil==="antigaspi"))}catch(e){return false}})();
+/* option « Équilibre alimentaire » : de la moins calorique à la plus calorique */
+var EQUILIBRE=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.equilibre)||a.profil==="equilibre"))}catch(e){return false}})();
 function kcLivre(r){var k=kcalRecette(r);return k&&k.pp?k.pp:Infinity}
 function saisonDabord(L,txt){if(!window.CookSaison)return L;L.forEach(function(x){var s=CookSaison.ok(txt(x));x._s=s;if(x.l)x.l._s=s});return L.filter(function(x){return x._s}).concat(L.filter(function(x){return !x._s}))}
 function ppLivre(r){var b=budgetRecette(r);return b&&b.pp?b.pp:Infinity}
